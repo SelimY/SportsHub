@@ -2,7 +2,7 @@
    window.ACTIVITY_DATA.<source> = {
      version: 1, source, label (shown under the title), timeNote (optional),
      activities: [{
-       t:  type code (1 running, 6 walking, 9 cycling, 16 free training, 20 swimming, 21 cardio, 22 pilates)
+       t:  type code (1 running, 6 walking, 9 cycling, 16 free training, 20 swimming, 21 cardio, 22 pilates, 23 alpine ski)
        s:  start, local time "YYYY-MM-DDTHH:MM:SS"
        d:  moving time, s        m: distance, m        c: calories, kcal
        ap: avg pace, s/m         fp: best pace, s/m    sp: slowest pace, s/m
