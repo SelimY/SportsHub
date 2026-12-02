@@ -57,10 +57,10 @@ header.top p{margin:4px 0 0;color:var(--muted);font-size:13px}
 .seg button:disabled{opacity:.35;cursor:default}
 button:focus-visible,.act:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-.main{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
-.list{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.main{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:stretch}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
 .list .lh{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline}
-.list .items{max-height:calc(100vh - 40px);min-height:200px;overflow:auto}
+.list .items{flex:1 1 0;min-height:200px;overflow:auto}   /* list ends level with the last row of cards */
 .act{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;color:var(--ink);cursor:pointer;font:inherit}
 .act:hover{background:var(--accent-soft)}
 .act[aria-current="true"]{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
@@ -127,7 +127,7 @@ table.splits .hrv{width:28px;text-align:right}
 
 @media (max-width:1380px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:1000px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:820px){.main{grid-template-columns:1fr}.list .items{max-height:320px}}
+@media (max-width:820px){.main{grid-template-columns:1fr}.list .items{flex:none;max-height:320px}}
 @media (max-width:560px){.grid3{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:16px}}
 @media (prefers-reduced-motion:reduce){.tip{transition:none}}
 </style>
@@ -803,7 +803,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <h1><span class="srcpick"><select id="src" aria-label="Data source"><option value="garmin">Garmin</option><option value="strava">Strava</option><option value="zepp">Zepp</option></select><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span> Activity Viewer</h1>
       <p id="summary">&nbsp;</p>
     </div>
-    <span class="ver" title="Page version">Ver 1.4</span>
+    <span class="ver" title="Page version">Ver 1.5</span>
   </header>
 
   <section class="card emptystate" id="emptyState" hidden></section>
