@@ -60,7 +60,7 @@ button:focus-visible,.act:focus-visible{outline:2px solid var(--accent);outline-
 .main{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
 .list{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .list .lh{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline}
-.list .items{max-height:calc(100vh - 230px);min-height:200px;overflow:auto}
+.list .items{max-height:calc(100vh - 40px);min-height:200px;overflow:auto}
 .act{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;color:var(--ink);cursor:pointer;font:inherit}
 .act:hover{background:var(--accent-soft)}
 .act[aria-current="true"]{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
@@ -803,7 +803,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <h1><span class="srcpick"><select id="src" aria-label="Data source"><option value="garmin">Garmin</option><option value="strava">Strava</option><option value="zepp">Zepp</option></select><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span> Activity Viewer</h1>
       <p id="summary">&nbsp;</p>
     </div>
-    <span class="ver" title="Page version">Ver 1.3</span>
+    <span class="ver" title="Page version">Ver 1.4</span>
   </header>
 
   <section class="card emptystate" id="emptyState" hidden></section>
