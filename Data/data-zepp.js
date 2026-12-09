@@ -8,6 +8,7 @@
        ap: avg pace, s/m         fp: best pace, s/m    sp: slowest pace, s/m
        hr: [[sec, bpm], ...]  heart rate outside a GPS track (optional)
        st: steps (optional)        name: activity title (optional)
+       nt: notes / description (optional)
        trk: GPS track, parallel arrays sampled every ~5 s (optional):
             {t: sec, la/lo: lat/lon x1e5, e: elevation m, h: bpm, d: cumulative m}
        map: offline background for the route (optional):
