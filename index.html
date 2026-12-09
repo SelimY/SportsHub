@@ -60,6 +60,7 @@ button:focus-visible,.act:focus-visible{outline:2px solid var(--accent);outline-
 .main{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:stretch}
 .list{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
 .list .lh{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline}
+.list .lh{gap:10px} #listCount{white-space:nowrap}
 .list .items{flex:1 1 0;min-height:200px;overflow:auto}   /* list ends level with the last row of cards */
 .act{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;color:var(--ink);cursor:pointer;font:inherit}
 .act:hover{background:var(--accent-soft)}
@@ -814,7 +815,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <h1><span class="srcpick"><select id="src" aria-label="Data source"><option value="garmin">Garmin</option><option value="strava">Strava</option><option value="zepp">Zepp</option></select><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span> Activity Viewer</h1>
       <p id="summary">&nbsp;</p>
     </div>
-    <span class="ver" title="Page version">Ver 1.8</span>
+    <span class="ver" title="Page version">Ver 1.9</span>
   </header>
 
   <section class="card emptystate" id="emptyState" hidden></section>
@@ -900,13 +901,13 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 
 /* ---------- state ---------- */
 let years=[], yMin=0, yMax=0;
-const state={src:null,year:null,months:new Set(),id:null,types:new Set()};   // empty types = All
+const state={src:null,years:new Set(),months:new Set(),id:null,types:new Set()};   // empty types = All
 
 function useData(key,ds){
   acts = normalise((ds&&ds.activities)||[]);
   years=[...new Set(acts.map(a=>a.start.getFullYear()))];
   yMin=Math.min(...years); yMax=Math.max(...years);
-  Object.assign(state,{year:null,months:new Set(),id:null,types:new Set()});
+  Object.assign(state,{years:new Set(),months:new Set(),id:null,types:new Set()});
   document.title=`${SOURCES[key]} Activity Viewer`;
   const empty=!acts.length;
   document.getElementById("emptyState").hidden=!empty;
@@ -919,7 +920,7 @@ function useData(key,ds){
   }
   // default: most recent activity that has heart-rate data
   const a=[...acts].reverse().find(a=>a.hr.length>2)||acts[acts.length-1];
-  state.year=a.start.getFullYear();state.months=ALL_MONTHS();state.id=a.id;
+  state.years=new Set([a.start.getFullYear()]);state.months=ALL_MONTHS();state.id=a.id;
   const f=d=>d.toLocaleDateString("en-GB",{month:"short",year:"numeric"});
   document.getElementById("summary").textContent=`${ds.label||SOURCES[key]} · ${acts.length} activities · ${(acts.reduce((s,a)=>s+a.dist,0)/1000).toFixed(0)} km · ${f(acts[0].start)} – ${f(acts[acts.length-1].start)}${ds.timeNote?` · ${ds.timeNote}`:""}`;
   render();
@@ -949,11 +950,12 @@ function loadSource(key){
 
 const ALL_MONTHS=()=>new Set([...Array(12).keys()]);
 const typeOk=a=>!state.types.size||state.types.has(a.type);
-function inMonth(y,m){return acts.filter(a=>typeOk(a)&&a.start.getFullYear()===y&&a.start.getMonth()===m)}
+function inMonth(ys,m){return acts.filter(a=>typeOk(a)&&ys.has(a.start.getFullYear())&&a.start.getMonth()===m)}   // ys: Set of years
 function inYear(y){return acts.filter(a=>typeOk(a)&&a.start.getFullYear()===y)}
-function selected(){return acts.filter(a=>typeOk(a)&&a.start.getFullYear()===state.year&&state.months.has(a.start.getMonth()))}
-function fixSelection(){ // keep the year valid for the current type filter
-  if(!inYear(state.year).length){const f=acts.filter(typeOk);if(f.length){state.year=f[f.length-1].start.getFullYear();state.months=ALL_MONTHS()}}
+function selected(){return acts.filter(a=>typeOk(a)&&state.years.has(a.start.getFullYear())&&state.months.has(a.start.getMonth()))}
+function fixSelection(){ // keep the selected years valid for the current type filter
+  [...state.years].forEach(y=>{if(!inYear(y).length)state.years.delete(y)});
+  if(!state.years.size){const f=acts.filter(typeOk);if(f.length){state.years.add(f[f.length-1].start.getFullYear());state.months=ALL_MONTHS()}}
 }
 const toggle=(set,v)=>{set.has(v)?set.delete(v):set.add(v)};
 
@@ -962,13 +964,14 @@ function renderPicker(){
   for(let y=yMin;y<=yMax;y++){
     const n=inYear(y).length;
     const b=document.createElement("button");b.type="button";
-    b.innerHTML=`${y}<span class="cnt">${n}</span>`;b.disabled=!n;b.setAttribute("aria-pressed",y===state.year);
-    b.onclick=()=>{state.year=y;state.months=ALL_MONTHS();fixSelection();state.id=null;render()};
+    b.innerHTML=`${y}<span class="cnt">${n}</span>`;b.disabled=!n;b.setAttribute("aria-pressed",!!n&&state.years.has(y));
+    b.onclick=()=>{if(state.years.has(y))state.years.delete(y);else{state.years.add(y);state.months=ALL_MONTHS()}   // adding a year selects all months
+      state.id=null;render()};
     ys.appendChild(b);
   }
   const ms=document.getElementById("months");ms.innerHTML="";
   MONTHS.forEach((name,m)=>{
-    const n=inMonth(state.year,m).length;
+    const n=inMonth(state.years,m).length;
     const b=document.createElement("button");b.type="button";
     b.innerHTML=`${m+1} · ${name}${n?`<span class="cnt">${n}</span>`:""}`;b.disabled=!n;b.setAttribute("aria-pressed",!!n&&state.months.has(m));
     b.onclick=()=>{toggle(state.months,m);state.id=null;render()};
@@ -989,16 +992,18 @@ function renderPicker(){
 
 function renderList(){
   const list=selected();
-  const dm=[...Array(12).keys()].filter(m=>inMonth(state.year,m).length);
+  const dm=[...Array(12).keys()].filter(m=>inMonth(state.years,m).length);
   const ms=dm.filter(m=>state.months.has(m));
-  document.getElementById("listTitle").textContent=`${state.year} · ${ms.length===dm.length?"all months":ms.length?ms.map(m=>MONTHS[m]).join(", "):"no month"}`;
+  const ys=[...state.years].sort();
+  document.getElementById("listTitle").textContent=!ys.length?"no year selected":`${ys.join(", ")} · ${ms.length===dm.length?"all months":ms.length?ms.map(m=>MONTHS[m]).join(", "):"no month"}`;
   document.getElementById("listCount").textContent=`${list.length} · ${(list.reduce((s,a)=>s+a.dist,0)/1000).toFixed(1)} km`;
   const el=document.getElementById("items");el.innerHTML="";
-  if(!list.length){state.id=null;el.innerHTML=`<div class="empty">${ms.length?"No activities in the selected months.":"Select at least one month."}</div>`;return}
+  if(!list.length){state.id=null;el.innerHTML=`<div class="empty">${!ys.length?"Select at least one year.":ms.length?"No activities in the selected months.":"Select at least one month."}</div>`;return}
   if(state.id==null||!list.some(a=>a.id===state.id))state.id=list[0].id;
-  let lastM=-1;const multi=new Set(list.map(a=>a.start.getMonth())).size>1;
+  const ym=a=>a.start.getFullYear()*12+a.start.getMonth();
+  let lastM=-1;const multi=new Set(list.map(ym)).size>1;
   list.forEach(a=>{
-    if(multi&&a.start.getMonth()!==lastM){lastM=a.start.getMonth();const h=document.createElement("div");h.className="mhead";h.textContent=`${MONTHS[lastM]} ${state.year}`;el.appendChild(h)}
+    if(multi&&ym(a)!==lastM){lastM=ym(a);const h=document.createElement("div");h.className="mhead";h.textContent=`${MONTHS[a.start.getMonth()]} ${a.start.getFullYear()}`;el.appendChild(h)}
     const t=TYPES[a.type]||{name:"Activity",cls:""};
     const b=document.createElement("button");b.type="button";b.className="act";b.setAttribute("aria-current",a.id===state.id);
     const end=new Date(a.start.getTime()+a.dur*1000);
