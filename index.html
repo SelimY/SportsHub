@@ -62,29 +62,30 @@ button:focus-visible,.act:focus-visible{outline:2px solid var(--accent);outline-
 .list .lh{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline}
 .list .lh{gap:10px} #listCount{white-space:nowrap}
 .list .items{flex:1 1 0;min-height:200px;overflow:auto}   /* list ends level with the last row of cards */
-.act{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;color:var(--ink);cursor:pointer;font:inherit}
+/* list rows: timeline node (type icon) + date/time · GPS / title / duration · km */
+.act{display:grid;grid-template-columns:26px 1fr auto;gap:3px 10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px 10px 12px;color:var(--ink);cursor:pointer;font:inherit}
 .act:hover{background:var(--accent-soft)}
 .act[aria-current="true"]{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
-.act .day{font:600 18px/1 var(--f-display);text-align:center}
-.act .day small{display:block;font:500 10px var(--f-body);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
-.act .t1{font-weight:600;display:flex;align-items:center;gap:7px;white-space:nowrap}
-.act{row-gap:3px}
-.act .day{grid-row:1 / span 2}
-.act .kmc{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
-.act .kmc .gps{margin-left:0}
+.act .node{grid-column:1;grid-row:1 / 4;position:relative;display:flex;justify-content:center}
+.act .node::before{content:"";position:absolute;top:-11px;bottom:-11px;left:50%;width:1px;background:var(--line)}
+.act .node span{position:relative;margin-top:2px;width:24px;height:24px;border-radius:50%;background:var(--surface);border:1.5px solid var(--accent);color:var(--accent);display:grid;place-items:center}
+.act .node .ico{width:13px;height:13px;color:inherit}
+.act[aria-current="true"] .node span{background:var(--accent);color:#fff}
+.act .top{grid-column:2;align-self:center;font:600 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.act .g{grid-column:3;justify-self:end;align-self:center}
+.act .g .gps{margin-left:0}
+.act .tt{grid-column:2 / 4;min-width:0;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act .bot{grid-column:2 / 4;display:flex;justify-content:space-between;gap:10px;font:500 12px var(--f-mono);color:var(--muted)}
+.act .bot b{color:var(--ink);font-weight:500;font-size:13px}
 .gps{display:inline-flex;align-items:center;gap:3px;margin-left:4px;font:600 9.5px/1 var(--f-mono);letter-spacing:.04em;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:2px 6px 2px 4px}
 .gps svg{width:10px;height:10px}
 .ico{width:18px;height:18px;flex:none;color:var(--ink)}
 .seg button .ico{width:16px;height:16px;color:inherit}
-.act .t2{font-size:12px;color:var(--muted)}
-.act > div:nth-child(2){min-width:0}
-.act .tt{grid-column:2 / 4;min-width:0;font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dnote{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
 .dnote h3{margin:0;font:600 17px/1.3 var(--f-display);text-transform:none;letter-spacing:0;color:var(--ink)}
 .dnote p{margin:6px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5;white-space:pre-line}
 .dnote h3 + p{margin-top:6px}
 .dnote p:first-child{margin-top:0}
-.act .km{font:500 13px var(--f-mono);text-align:right}
 .chip{display:inline-block;font:600 10px/1 var(--f-body);text-transform:uppercase;letter-spacing:.06em;padding:3px 6px;border-radius:4px;border:1px solid currentColor;margin-left:6px;vertical-align:1px}
 .chip.run{color:var(--accent)} .chip.bike{color:var(--z2)} .chip.walk{color:var(--z3)}
 .empty{padding:24px 14px;color:var(--muted)}
@@ -815,7 +816,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <h1><span class="srcpick"><select id="src" aria-label="Data source"><option value="garmin">Garmin</option><option value="strava">Strava</option><option value="zepp">Zepp</option></select><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span> Activity Viewer</h1>
       <p id="summary">&nbsp;</p>
     </div>
-    <span class="ver" title="Page version">Ver 1.9</span>
+    <span class="ver" title="Page version">Ver 2.0</span>
   </header>
 
   <section class="card emptystate" id="emptyState" hidden></section>
@@ -1007,11 +1008,11 @@ function renderList(){
     const t=TYPES[a.type]||{name:"Activity",cls:""};
     const b=document.createElement("button");b.type="button";b.className="act";b.setAttribute("aria-current",a.id===state.id);
     const end=new Date(a.start.getTime()+a.dur*1000);
-    b.innerHTML=`<div class="day">${a.start.getDate()}<small>${WD[a.start.getDay()]}</small></div>
-      <div><div class="t1">${ICON(a.type)}${t.name}</div>
-      <div class="t2">${fmtTime(a.start)}–${fmtTime(end)} · ${fmtDur(a.dur)}</div></div>
-      <div class="kmc">${a.hasGps?`<span class="gps" title="GPS track available">${PIN}GPS</span>`:""}<div class="km">${km(a.dist)}<span class="muted"> km</span></div></div>
-      ${a.title?`<div class="tt" title="${esc(a.title)}">${esc(a.title)}</div>`:""}`;
+    b.innerHTML=`<div class="node" title="${t.name}"><span>${ICON(a.type)}</span></div>
+      <div class="top" title="${fmtTime(a.start)}–${fmtTime(end)}">${WD[a.start.getDay()]} ${a.start.getDate()} · ${fmtTime(a.start)}</div>
+      <div class="g">${a.hasGps?`<span class="gps" title="GPS track available">${PIN}GPS</span>`:""}</div>
+      <div class="tt" title="${esc(a.title||t.name)}">${esc(a.title||t.name)}</div>
+      <div class="bot"><span>${fmtDur(a.dur)}</span><b>${km(a.dist)} km</b></div>`;
     b.onclick=()=>{state.id=a.id;renderList();renderDetail()};
     el.appendChild(b);
   });
