@@ -816,7 +816,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <h1><span class="srcpick"><select id="src" aria-label="Data source"><option value="garmin">Garmin</option><option value="strava">Strava</option><option value="zepp">Zepp</option></select><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span> Activity Viewer</h1>
       <p id="summary">&nbsp;</p>
     </div>
-    <span class="ver" title="Page version">Ver 2.1</span>
+    <span class="ver" title="Page version">Ver 2.2</span>
   </header>
 
   <section class="card emptystate" id="emptyState" hidden></section>
@@ -941,7 +941,7 @@ function loadSource(key){
   if(curMap){curMap.remove();curMap=null}
   if(window.ACTIVITY_DATA[key]){useData(key,window.ACTIVITY_DATA[key]);return}
   document.getElementById("summary").textContent=`Loading ${SOURCES[key]} data…`;
-  const s=document.createElement("script");s.src=`Data/data-${key}.js`;
+  const s=document.createElement("script");s.src=`Data/data-${key}.js?v=${encodeURIComponent((document.querySelector(".ver")||{}).textContent||Date.now())}`;
   s.onload=()=>{if(state.src!==key)return;
     if(window.ACTIVITY_DATA[key])useData(key,window.ACTIVITY_DATA[key]);
     else showError(key,`<span class="mono">Data/data-${key}.js</span> loaded but did not define <span class="mono">ACTIVITY_DATA.${key}</span>.`)};
