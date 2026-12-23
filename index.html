@@ -101,9 +101,9 @@ button:focus-visible,.act:focus-visible{outline:2px solid var(--accent);outline-
 .gear .gb{position:relative;height:5px;border-radius:3px;background:var(--line);margin-top:auto}
 .gear .gb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--accent)}
 .gear .gb b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--z5)}
-.gear .gk{display:flex;justify-content:space-between;gap:8px;font:500 11.5px var(--f-mono);color:var(--muted);white-space:nowrap}
+.gear .gk{position:relative;display:flex;gap:8px;font:500 11.5px var(--f-mono);color:var(--muted);white-space:nowrap}
 .gear .gk b{color:var(--ink);font-weight:500}
-.gear .gk .now{color:var(--z5)}
+.gear .gk .now{position:absolute;right:0;top:0;padding-left:6px;background:var(--surface);color:var(--z5)}   /* right-aligned; if long it covers the left text */
 .mback{position:fixed;inset:0;background:rgba(28,25,24,.4);display:grid;place-items:center;z-index:1000;padding:16px}
 .modal{width:min(720px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.25);padding:20px 22px}
 .modal .mh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:4px}
@@ -859,7 +859,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <h1><span class="srcpick"><select id="src" aria-label="Data source"><option value="garmin">Garmin</option><option value="strava">Strava</option><option value="zepp">Zepp</option></select><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span> Activity Viewer</h1>
       <p id="summary">&nbsp;</p>
     </div>
-    <span class="ver" title="Page version">Ver 2.4</span>
+    <span class="ver" title="Page version">Ver 2.5</span>
   </header>
 
   <section class="card emptystate" id="emptyState" hidden></section>
@@ -934,7 +934,7 @@ function gearBox(a,g){
     <div class="gh"><h3>${g.k==="bike"?"Bike":"Shoes"}</h3><small>details ›</small></div>
     <div class="gm"><span class="gi">${GEAR_ICON[g.k]||GEAR_ICON.shoe}</span><div style="min-width:0"><div class="gn">${esc(g.n)}</div><div class="gd">${esc(g.m||"")}</div></div></div>
     <div class="gb" title="Filled: distance at this activity · orange mark: total at the last run"><i style="width:${pct(a.gearKm)}%"></i><b style="left:${pct(g.km)}%"></b></div>
-    <div class="gk"><span><b>${Math.round(a.gearKm)}</b>${lim?` / ${Math.round(lim)}`:""} km</span><span class="now">last run ${g.last.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})} · ${Math.round(g.km)} km</span></div>
+    <div class="gk"><span><b>${Math.round(a.gearKm)}</b>${lim?` / ${Math.round(lim)}`:""} km</span><span class="now">${g.last.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})} · ${Math.round(g.km)} km</span></div>
   </button>`;
 }
 function openGearModal(){
