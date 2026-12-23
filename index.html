@@ -859,7 +859,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <h1><span class="srcpick"><select id="src" aria-label="Data source"><option value="garmin">Garmin</option><option value="strava">Strava</option><option value="zepp">Zepp</option></select><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span> Activity Viewer</h1>
       <p id="summary">&nbsp;</p>
     </div>
-    <span class="ver" title="Page version">Ver 2.3</span>
+    <span class="ver" title="Page version">Ver 2.4</span>
   </header>
 
   <section class="card emptystate" id="emptyState" hidden></section>
@@ -923,7 +923,7 @@ function buildGear(list){
   GEAR=(list||[]).map(g=>({...g,km:0,n_acts:0}));
   const by=Object.fromEntries(GEAR.map(g=>[g.id,g]));
   acts.forEach(a=>{const g=a.gear&&by[a.gear];if(!g){a.gear=null;return}
-    g.km+=(a.dist||0)/1000;g.n_acts++;a.gearKm=g.km});   // acts are in time order
+    g.km+=(a.dist||0)/1000;g.n_acts++;a.gearKm=g.km;g.last=a.start});   // acts are in time order
 }
 const gearOf=a=>a.gear?GEAR.find(g=>g.id===a.gear):null;
 function gearBox(a,g){
@@ -933,8 +933,8 @@ function gearBox(a,g){
   return `<button type="button" class="gear" id="gearBtn" title="Show distance per shoe and bike">
     <div class="gh"><h3>${g.k==="bike"?"Bike":"Shoes"}</h3><small>details ›</small></div>
     <div class="gm"><span class="gi">${GEAR_ICON[g.k]||GEAR_ICON.shoe}</span><div style="min-width:0"><div class="gn">${esc(g.n)}</div><div class="gd">${esc(g.m||"")}</div></div></div>
-    <div class="gb" title="Filled: distance at this activity · orange mark: total today"><i style="width:${pct(a.gearKm)}%"></i><b style="left:${pct(g.km)}%"></b></div>
-    <div class="gk"><span><b>${Math.round(a.gearKm)}</b>${lim?` / ${Math.round(lim)}`:""} km</span><span class="now">today ${Math.round(g.km)} km</span></div>
+    <div class="gb" title="Filled: distance at this activity · orange mark: total at the last run"><i style="width:${pct(a.gearKm)}%"></i><b style="left:${pct(g.km)}%"></b></div>
+    <div class="gk"><span><b>${Math.round(a.gearKm)}</b>${lim?` / ${Math.round(lim)}`:""} km</span><span class="now">last run ${g.last.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})} · ${Math.round(g.km)} km</span></div>
   </button>`;
 }
 function openGearModal(){
@@ -1081,7 +1081,7 @@ function renderPicker(){
 }
 
 function renderList(){
-  const list=selected();
+  const list=selected().reverse();   // newest first
   const dm=[...Array(12).keys()].filter(m=>inMonth(state.years,m).length);
   const ms=dm.filter(m=>state.months.has(m));
   const ys=[...state.years].sort();
