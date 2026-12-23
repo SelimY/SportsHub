@@ -86,6 +86,49 @@ button:focus-visible,.act:focus-visible{outline:2px solid var(--accent);outline-
 .dnote p{margin:6px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5;white-space:pre-line}
 .dnote h3 + p{margin-top:6px}
 .dnote p:first-child{margin-top:0}
+/* title/notes + gear row: notes span tiles 1–6, gear spans tiles 7–8 */
+.dnrow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.dnrow > .dnote,.dnrow > .dnfill{grid-column:span 6}
+.gear{grid-column:span 2;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:8px;min-width:0}
+.gear:hover{border-color:var(--accent)}
+.gear .gh{display:flex;justify-content:space-between;align-items:center}
+.gear .gh small{font:500 11px var(--f-mono);color:var(--muted)}
+.gear .gm{display:flex;gap:10px;align-items:center;min-width:0}
+.gear .gi{width:36px;height:36px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.gear .gi svg{width:20px;height:20px}
+.gear .gn{font-weight:600;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gear .gd{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gear .gb{position:relative;height:5px;border-radius:3px;background:var(--line);margin-top:auto}
+.gear .gb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--accent)}
+.gear .gb b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--z5)}
+.gear .gk{display:flex;justify-content:space-between;gap:8px;font:500 11.5px var(--f-mono);color:var(--muted);white-space:nowrap}
+.gear .gk b{color:var(--ink);font-weight:500}
+.gear .gk .now{color:var(--z5)}
+.mback{position:fixed;inset:0;background:rgba(28,25,24,.4);display:grid;place-items:center;z-index:1000;padding:16px}
+.modal{width:min(720px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.25);padding:20px 22px}
+.modal .mh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:4px}
+.modal .mh h2{font-size:19px}
+.modal .x{border:1px solid var(--line);background:none;border-radius:7px;width:30px;height:30px;font-size:15px;color:var(--muted);cursor:pointer;flex:none}
+.modal .x:hover{border-color:var(--accent);color:var(--accent)}
+.modal .msub{color:var(--muted);font-size:12.5px;margin-bottom:6px}
+.modal h3{margin:16px 0 6px}
+.brow{display:grid;grid-template-columns:150px 1fr 104px;gap:10px;align-items:center;padding:5px 0}
+.brow .bn{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .bn small{display:block;font-weight:400;color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.brow .bt{position:relative;height:20px;background:var(--bg);border-radius:4px}
+.brow .bt i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--accent);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.brow.ret .bt i{background:color-mix(in srgb,var(--accent) 34%,var(--surface))}
+.brow.ret .bn{color:var(--muted)}
+.brow em{font:600 10.5px var(--f-mono);font-style:normal;color:#fff}
+.brow.ret em{color:var(--ink);opacity:.6}
+.brow em.out{position:absolute;top:50%;transform:translate(6px,-50%);color:var(--muted);opacity:1}
+.brow .tgt{position:absolute;top:-4px;bottom:-4px;border-left:1.5px dashed var(--muted);opacity:.7}
+.brow .bv{font:500 13px var(--f-mono);text-align:right;white-space:nowrap}
+.brow .bv span{color:var(--muted);font-size:11.5px}
+.tag{font:600 9px var(--f-mono);letter-spacing:.04em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 5px;margin-left:5px;vertical-align:1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--muted);margin-top:16px;align-items:center}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{width:12px;height:10px;border-radius:2px;display:inline-block}
 .chip{display:inline-block;font:600 10px/1 var(--f-body);text-transform:uppercase;letter-spacing:.06em;padding:3px 6px;border-radius:4px;border:1px solid currentColor;margin-left:6px;vertical-align:1px}
 .chip.run{color:var(--accent)} .chip.bike{color:var(--z2)} .chip.walk{color:var(--z3)}
 .empty{padding:24px 14px;color:var(--muted)}
@@ -138,10 +181,10 @@ table.splits .sbar i{display:block;height:100%;border-radius:3px}
 table.splits .hrv{width:28px;text-align:right}
 .splitwrap{flex:1 1 0;min-height:190px;overflow:auto}
 
-@media (max-width:1380px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:1380px){.tiles,.dnrow{grid-template-columns:repeat(4,minmax(0,1fr))}.dnrow > .dnote,.dnrow > .dnfill{grid-column:span 2}}
 @media (max-width:1000px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:820px){.main{grid-template-columns:1fr}.list .items{flex:none;max-height:320px}}
-@media (max-width:560px){.grid3{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:16px}}
+@media (max-width:560px){.grid3{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.dnrow{grid-template-columns:1fr}.dnrow > *{grid-column:auto!important}.dnrow > .dnfill{display:none}.brow{grid-template-columns:96px 1fr 84px}.wrap{padding:16px}}
 @media (prefers-reduced-motion:reduce){.tip{transition:none}}
 </style>
 <style>/* Leaflet 1.9.4 (BSD-2-Clause) */
@@ -816,7 +859,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <h1><span class="srcpick"><select id="src" aria-label="Data source"><option value="garmin">Garmin</option><option value="strava">Strava</option><option value="zepp">Zepp</option></select><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span> Activity Viewer</h1>
       <p id="summary">&nbsp;</p>
     </div>
-    <span class="ver" title="Page version">Ver 2.2</span>
+    <span class="ver" title="Page version">Ver 2.3</span>
   </header>
 
   <section class="card emptystate" id="emptyState" hidden></section>
@@ -872,6 +915,51 @@ const ICONS={
   9:'<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16 9.5 9.5h5L18.5 16M9.5 9.5 12 16H5.5M8 7.5h3M14.5 9.5l1-2.5H17"/>'};
 const ICON=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]||'<circle cx="12" cy="12" r="8"/>'}</svg>`;
 const PIN='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>';
+const GEAR_ICON={shoe:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16.5V9.2c0-.6.5-1 1.1-.9l3 .6 1.7-2.4 2 1.2c1 .6 1.6 1.7 2.6 2.2l5.6 2.3c1.8.8 2 2.7 2 4.3H3z"/><path d="M3 19h18"/><path d="M10.2 9.3l1.3-1.1M11.9 10.4l1.3-1.1"/></svg>',
+  bike:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16 9 9h6l3.5 7M9 9l3 7h-6.5M14 6h2.5"/></svg>'};
+/* gear: list from the data file (optional); km per item and running km at each activity are computed from the activities */
+let GEAR=[];
+function buildGear(list){
+  GEAR=(list||[]).map(g=>({...g,km:0,n_acts:0}));
+  const by=Object.fromEntries(GEAR.map(g=>[g.id,g]));
+  acts.forEach(a=>{const g=a.gear&&by[a.gear];if(!g){a.gear=null;return}
+    g.km+=(a.dist||0)/1000;g.n_acts++;a.gearKm=g.km});   // acts are in time order
+}
+const gearOf=a=>a.gear?GEAR.find(g=>g.id===a.gear):null;
+function gearBox(a,g){
+  const lim=g.lim?g.lim/1000:0, scale=lim||g.km||1;
+  const pct=v=>Math.min(100,v/scale*100).toFixed(1);
+  const unit=g.k==="bike"?"rides":"runs";
+  return `<button type="button" class="gear" id="gearBtn" title="Show distance per shoe and bike">
+    <div class="gh"><h3>${g.k==="bike"?"Bike":"Shoes"}</h3><small>details ›</small></div>
+    <div class="gm"><span class="gi">${GEAR_ICON[g.k]||GEAR_ICON.shoe}</span><div style="min-width:0"><div class="gn">${esc(g.n)}</div><div class="gd">${esc(g.m||"")}</div></div></div>
+    <div class="gb" title="Filled: distance at this activity · orange mark: total today"><i style="width:${pct(a.gearKm)}%"></i><b style="left:${pct(g.km)}%"></b></div>
+    <div class="gk"><span><b>${Math.round(a.gearKm)}</b>${lim?` / ${Math.round(lim)}`:""} km</span><span class="now">today ${Math.round(g.km)} km</span></div>
+  </button>`;
+}
+function openGearModal(){
+  closeGearModal();
+  const rows=k=>GEAR.filter(g=>g.k===k).sort((a,b)=>(a.ret||0)-(b.ret||0)||b.km-a.km);
+  const max=Math.max(1,...GEAR.map(g=>Math.max(g.km,(g.lim||0)/1000)))*1.04, P=v=>(v/max*100).toFixed(2);
+  const row=g=>{const lim=g.lim?g.lim/1000:0, w=+P(g.km), pc=lim?Math.round(g.km/lim*100):null;
+    return `<div class="brow${g.ret?" ret":""}"><div class="bn" title="${esc(g.n)}">${esc(g.n)}${g.ret?'<span class="tag">RETIRED</span>':""}<small>${esc(g.m||"")}</small></div>
+    <div class="bt"><i style="width:${w}%">${pc!=null&&w>9?`<em>%${pc}</em>`:""}</i>${pc!=null&&w<=9?`<em class="out" style="left:${w}%">%${pc}</em>`:""}${lim?`<span class="tgt" style="left:${P(lim)}%" title="Distance limit ${Math.round(lim)} km"></span>`:""}</div>
+    <div class="bv">${Math.round(g.km)}<span>${lim?` / ${Math.round(lim)}`:""} km</span></div></div>`};
+  const sh=rows("shoe"),bk=rows("bike");
+  const d=document.createElement("div");d.className="mback";d.id="gearModal";
+  d.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="gmTitle">
+    <div class="mh"><h2 id="gmTitle">Gear usage · ${SOURCES[state.src]}</h2><button type="button" class="x" aria-label="Close">✕</button></div>
+    <div class="msub">Total distance per item from the activities in this source${sh.some(g=>g.lim)?" · percentage of each shoe's own distance limit":""}</div>
+    ${sh.length?`<h3>Shoes</h3>${sh.map(row).join("")}`:""}${bk.length?`<h3>Bikes</h3>${bk.map(row).join("")}`:""}
+    <div class="legend"><span><i style="background:var(--accent)"></i>active</span>${GEAR.some(g=>g.ret)?`<span><i style="background:color-mix(in srgb,var(--accent) 34%,var(--surface))"></i>retired</span>`:""}${GEAR.some(g=>g.lim)?`<span><i style="border-top:1.5px dashed var(--muted);height:0;width:14px;border-radius:0"></i>distance limit set for the shoe</span>`:""}</div>
+  </div>`;
+  d.addEventListener("click",e=>{if(e.target===d||e.target.closest(".x"))closeGearModal()});
+  document.body.appendChild(d);d.querySelector(".x").focus();
+  document.addEventListener("keydown",gearEsc);
+}
+document.addEventListener("click",e=>{if(e.target.closest("#gearBtn"))openGearModal()});
+function gearEsc(e){if(e.key==="Escape")closeGearModal()}
+function closeGearModal(){const m=document.getElementById("gearModal");if(m){m.remove();document.removeEventListener("keydown",gearEsc);const b=document.getElementById("gearBtn");if(b)b.focus()}}
 const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 
@@ -885,7 +973,7 @@ function normalise(list){
       avgPace:r.ap*perOf(r.t), bestPace:r.fp>0? r.fp*perOf(r.t):null,    // s per km (s per 100 m for swims)
       pu:perOf(r.t)===100?"/100m":"/km", splitLen:perOf(r.t),
       hr:r.hr || [], hasGps:!!(r.trk&&r.trk.la&&r.trk.la.some(v=>v!=null)), span:r.d,                           // hr: [[sec, bpm]]
-      steps:r.st ?? null, title:String(r.name||"").trim(), notes:String(r.nt||"").trim(), gps:null,   // name/nt optional: older data files work as before
+      steps:r.st ?? null, title:String(r.name||"").trim(), notes:String(r.nt||"").trim(), gear:r.g||null, gps:null,   // name/nt optional: older data files work as before
        alt:null, pace:null, dstream:null, map:r.map||null
     };
     if(r.trk) attachGpx(a,r.trk);
@@ -906,6 +994,7 @@ const state={src:null,years:new Set(),months:new Set(),id:null,types:new Set()};
 
 function useData(key,ds){
   acts = normalise((ds&&ds.activities)||[]);
+  buildGear(ds&&ds.gear);
   years=[...new Set(acts.map(a=>a.start.getFullYear()))];
   yMin=Math.min(...years); yMax=Math.max(...years);
   Object.assign(state,{years:new Set(),months:new Set(),id:null,types:new Set()});
@@ -1158,7 +1247,9 @@ function renderDetail(){
   el.innerHTML=`
     <div class="dhead"><h2>${t.name} · ${a.start.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</h2>
       <span class="sub mono">${fmtTime(a.start)} – ${fmtTime(end)} (${fmtDur(a.dur)})</span></div>
-    ${a.title||a.notes?`<div class="dnote">${a.title?`<h3>${esc(a.title)}</h3>`:""}${a.notes?`<p>${esc(a.notes)}</p>`:""}</div>`:""}
+    ${(()=>{const note=a.title||a.notes?`<div class="dnote">${a.title?`<h3>${esc(a.title)}</h3>`:""}${a.notes?`<p>${esc(a.notes)}</p>`:""}</div>`:"";
+      const g=gearOf(a);
+      return g?`<div class="dnrow">${note||'<div class="dnfill"></div>'}${gearBox(a,g)}</div>`:note})()}
     <div class="tiles">
       ${tile("Total distance",km(a.dist),"km")}
       ${tile("Workout time",fmtDur(a.dur),"")}
