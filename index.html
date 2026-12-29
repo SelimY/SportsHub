@@ -60,7 +60,9 @@ button:focus-visible,.act:focus-visible{outline:2px solid var(--accent);outline-
 .main{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:stretch}
 .list{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
 .list .lh{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline}
-.list .lh{gap:10px} #listCount{white-space:nowrap}
+.list .lh{gap:10px;align-items:flex-start} #listCount{white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:12px}
+#listCount div{display:flex;align-items:center;gap:5px}
+#listCount .ico{width:14px;height:14px}
 .list .items{flex:1 1 0;min-height:200px;overflow:auto}   /* list ends level with the last row of cards */
 /* list rows: timeline node (type icon) + date/time · GPS / title / duration · km */
 .act{display:grid;grid-template-columns:26px 1fr auto;gap:3px 10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px 10px 12px;color:var(--ink);cursor:pointer;font:inherit}
@@ -859,7 +861,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <h1><span class="srcpick"><select id="src" aria-label="Data source"><option value="garmin">Garmin</option><option value="strava">Strava</option><option value="zepp">Zepp</option></select><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span> Activity Viewer</h1>
       <p id="summary">&nbsp;</p>
     </div>
-    <span class="ver" title="Page version">Ver 2.5</span>
+    <span class="ver" title="Page version">Ver 2.6</span>
   </header>
 
   <section class="card emptystate" id="emptyState" hidden></section>
@@ -1048,9 +1050,14 @@ function fixSelection(){ // keep the selected years valid for the current type f
   if(!state.years.size){const f=acts.filter(typeOk);if(f.length){state.years.add(f[f.length-1].start.getFullYear());state.months=ALL_MONTHS()}}
 }
 const toggle=(set,v)=>{set.has(v)?set.delete(v):set.add(v)};
+// "All" button for Year/Month: pressed when everything is selected; clicking it while pressed clears the selection
+function allBtn(on,fn){const b=document.createElement("button");b.type="button";b.textContent="All";b.setAttribute("aria-pressed",!!on);
+  b.onclick=()=>{fn(!!on);state.id=null;render()};return b}
 
 function renderPicker(){
   const ys=document.getElementById("years");ys.innerHTML="";
+  const yrs=[];for(let y=yMin;y<=yMax;y++)if(inYear(y).length)yrs.push(y);
+  ys.appendChild(allBtn(yrs.length&&yrs.every(y=>state.years.has(y)),on=>{state.years=new Set(on?[]:yrs);if(!on)state.months=ALL_MONTHS()}));
   for(let y=yMin;y<=yMax;y++){
     const n=inYear(y).length;
     const b=document.createElement("button");b.type="button";
@@ -1060,6 +1067,8 @@ function renderPicker(){
     ys.appendChild(b);
   }
   const ms=document.getElementById("months");ms.innerHTML="";
+  const mws=[...Array(12).keys()].filter(m=>inMonth(state.years,m).length);
+  ms.appendChild(allBtn(mws.length&&mws.every(m=>state.months.has(m)),on=>{state.months=on?new Set():ALL_MONTHS()}));
   MONTHS.forEach((name,m)=>{
     const n=inMonth(state.years,m).length;
     const b=document.createElement("button");b.type="button";
@@ -1085,8 +1094,10 @@ function renderList(){
   const dm=[...Array(12).keys()].filter(m=>inMonth(state.years,m).length);
   const ms=dm.filter(m=>state.months.has(m));
   const ys=[...state.years].sort();
-  document.getElementById("listTitle").textContent=!ys.length?"no year selected":`${ys.join(", ")} · ${ms.length===dm.length?"all months":ms.length?ms.map(m=>MONTHS[m]).join(", "):"no month"}`;
-  document.getElementById("listCount").textContent=`${list.length} · ${(list.reduce((s,a)=>s+a.dist,0)/1000).toFixed(1)} km`;
+  document.getElementById("listTitle").textContent=!ys.length?"no year selected":`${(()=>{const all=[];for(let y=yMin;y<=yMax;y++)if(inYear(y).length)all.push(y);return ys.length>1&&all.every(y=>state.years.has(y))?"all years":ys.join(", ")})()} · ${ms.length===dm.length?"all months":ms.length?ms.map(m=>MONTHS[m]).join(", "):"no month"}`;
+  {const by={};list.forEach(a=>{const r=by[a.type]||(by[a.type]={n:0,km:0});r.n++;r.km+=a.dist/1000});   // one line per activity type
+   document.getElementById("listCount").innerHTML=Object.entries(by).sort((x,y)=>y[1].n-x[1].n)
+     .map(([t,r])=>`<div title="${(TYPES[t]||{name:"Activity"}).name}">${ICON(+t)} · ${r.n}${r.km>0?` · ${r.km.toFixed(1)} km`:""}</div>`).join("")||"0 · 0.0 km";}
   const el=document.getElementById("items");el.innerHTML="";
   if(!list.length){state.id=null;el.innerHTML=`<div class="empty">${!ys.length?"Select at least one year.":ms.length?"No activities in the selected months.":"Select at least one month."}</div>`;return}
   if(state.id==null||!list.some(a=>a.id===state.id))state.id=list[0].id;
