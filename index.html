@@ -69,10 +69,12 @@ button:focus-visible,.act:focus-visible{outline:2px solid var(--accent);outline-
 .mixpop:not([hidden]){display:grid;grid-template-columns:auto auto auto auto;gap:5px 12px;align-items:center}
 .mixpop span{text-align:right}
 .mixpop .nm{font-family:var(--f-body);color:var(--muted);text-align:left}
-.mixpop .ico,#listMix .ico{width:13px;height:13px;color:var(--accent)}
+.mixpop .ico,#listMix .ico{width:13px;height:13px;color:inherit}
+#listMix .ic b{display:inline-flex;font-weight:inherit}
+.mixpop .ci{display:inline-flex}
 #listMix:not(:empty){padding:0 14px 10px;border-bottom:1px solid var(--line)}
 .list .lh:has(+ #listMix:not(:empty)){border-bottom:0;padding-bottom:8px}
-#listMix .bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line);gap:1px}
+#listMix .bar{display:flex;height:7px;border-radius:4px;overflow:hidden;background:var(--line);gap:2px}
 #listMix .bar i{display:block;background:var(--accent)}
 #listMix .ic{display:flex;justify-content:space-between;gap:6px;margin-top:6px;font:500 11px var(--f-mono);color:var(--ink)}
 #listMix .ic span{display:inline-flex;align-items:center;gap:3px}
@@ -874,7 +876,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <h1><span class="srcpick"><select id="src" aria-label="Data source"><option value="garmin">Garmin</option><option value="strava">Strava</option><option value="zepp">Zepp</option></select><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span> Activity Viewer</h1>
       <p id="summary">&nbsp;</p>
     </div>
-    <span class="ver" title="Page version">Ver 2.8</span>
+    <span class="ver" title="Page version">Ver 2.9</span>
   </header>
 
   <section class="card emptystate" id="emptyState" hidden></section>
@@ -1113,13 +1115,15 @@ function renderList(){
   {const by={};list.forEach(a=>{const r=by[a.type]||(by[a.type]={n:0,km:0});r.n++;r.km+=a.dist/1000});
    const rows=Object.entries(by).map(([t,r])=>({t:+t,name:(TYPES[t]||{name:"Activity"}).name,...r})).sort((x,y)=>y.km-x.km||y.n-x.n);
    const KM=rows.reduce((s,r)=>s+r.km,0), fk=v=>v>=100?v.toFixed(0):v.toFixed(1);
+   const MIXC={1:'var(--accent)',9:'var(--z2)',6:'var(--z3)',23:'var(--z4)',20:'#2BB3C0',21:'var(--z5)',16:'var(--z1)',22:'#9B6FD8'};
+   const mc=r=>MIXC[r.t]||'var(--z1)';
    // total + ▾ toggle with the per-type breakdown (all types)
-   document.getElementById("listCount").innerHTML=`${list.length}${KM>0?` · ${KM.toFixed(1)} km`:""}${rows.length?`<button type="button" class="mixbtn" id="mixBtn" aria-expanded="false" title="Per activity type">▾</button>`:""}
-     <div class="mixpop" id="mixPop" hidden>${rows.map(r=>`${ICON(r.t)}<span class="nm">${r.name}</span><span>${r.n}</span><span>${r.km>0?`${r.km.toFixed(1)} km`:""}</span>`).join("")}</div>`;
+   document.getElementById("listCount").innerHTML=`${list.length}${KM>0?` · ${KM.toFixed(1)} km`:""}${rows.some(r=>r.km>0)?`<button type="button" class="mixbtn" id="mixBtn" aria-expanded="false" title="Per activity type">▾</button>`:""}
+     <div class="mixpop" id="mixPop" hidden>${rows.filter(r=>r.km>0).map(r=>`<span class="ci" style="color:${MIXC[r.t]||'var(--z1)'}">${ICON(r.t)}</span><span class="nm">${r.name}</span><span>${r.n}</span><span>${r.km.toFixed(1)} km</span>`).join("")}</div>`;
    // km share bar + icon/km row (types with distance only)
    const kr=rows.filter(r=>r.km>0);
-   document.getElementById("listMix").innerHTML=kr.length>1?`<div class="bar">${kr.map((r,i)=>`<i style="flex:${r.km};opacity:${Math.max(.3,1-i*.17)}" title="${r.name} · ${r.km.toFixed(1)} km · ${Math.round(r.km/KM*100)}%"></i>`).join("")}</div>
-     <div class="ic">${kr.map(r=>`<span title="${r.name} · ${r.n} activities · ${r.km.toFixed(1)} km">${ICON(r.t)}${fk(r.km)}</span>`).join("")}</div>`:"";
+   document.getElementById("listMix").innerHTML=kr.length?`<div class="bar">${kr.map(r=>`<i style="flex:${r.km};background:${mc(r)}" title="${r.name} · ${r.km.toFixed(1)} km · ${Math.round(r.km/KM*100)}%"></i>`).join("")}</div>
+     <div class="ic">${kr.map(r=>`<span title="${r.name} · ${r.n} activities · ${r.km.toFixed(1)} km"><b style="color:${mc(r)}">${ICON(r.t)}</b>${fk(r.km)}</span>`).join("")}</div>`:"";
    const mb=document.getElementById("mixBtn"),mp=document.getElementById("mixPop");
    if(mb)mb.onclick=e=>{e.stopPropagation();mp.hidden=!mp.hidden;mb.setAttribute("aria-expanded",!mp.hidden)};}
   const el=document.getElementById("items");el.innerHTML="";
