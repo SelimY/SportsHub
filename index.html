@@ -60,9 +60,22 @@ button:focus-visible,.act:focus-visible{outline:2px solid var(--accent);outline-
 .main{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:stretch}
 .list{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
 .list .lh{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline}
-.list .lh{gap:10px;align-items:flex-start} #listCount{white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:12px}
-#listCount div{display:flex;align-items:center;gap:5px}
-#listCount .ico{width:14px;height:14px}
+.list .lh{gap:10px;align-items:flex-start} #listCount{white-space:nowrap;display:flex;align-items:center;gap:6px;font-size:12px;position:relative}
+.list .lh{position:relative}
+.mixbtn{border:1px solid var(--line);background:none;border-radius:5px;padding:0 5px;font:inherit;line-height:18px;color:var(--accent);cursor:pointer}
+.mixbtn:hover,.mixbtn[aria-expanded="true"]{border-color:var(--accent)}
+.mixpop{position:absolute;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.12);padding:8px 10px;z-index:20;color:var(--ink)}
+.mixpop[hidden]{display:none}
+.mixpop:not([hidden]){display:grid;grid-template-columns:auto auto auto auto;gap:5px 12px;align-items:center}
+.mixpop span{text-align:right}
+.mixpop .nm{font-family:var(--f-body);color:var(--muted);text-align:left}
+.mixpop .ico,#listMix .ico{width:13px;height:13px;color:var(--accent)}
+#listMix:not(:empty){padding:0 14px 10px;border-bottom:1px solid var(--line)}
+.list .lh:has(+ #listMix:not(:empty)){border-bottom:0;padding-bottom:8px}
+#listMix .bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line);gap:1px}
+#listMix .bar i{display:block;background:var(--accent)}
+#listMix .ic{display:flex;justify-content:space-between;gap:6px;margin-top:6px;font:500 11px var(--f-mono);color:var(--ink)}
+#listMix .ic span{display:inline-flex;align-items:center;gap:3px}
 .list .items{flex:1 1 0;min-height:200px;overflow:auto}   /* list ends level with the last row of cards */
 /* list rows: timeline node (type icon) + date/time · GPS / title / duration · km */
 .act{display:grid;grid-template-columns:26px 1fr auto;gap:3px 10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px 10px 12px;color:var(--ink);cursor:pointer;font:inherit}
@@ -861,7 +874,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <h1><span class="srcpick"><select id="src" aria-label="Data source"><option value="garmin">Garmin</option><option value="strava">Strava</option><option value="zepp">Zepp</option></select><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span> Activity Viewer</h1>
       <p id="summary">&nbsp;</p>
     </div>
-    <span class="ver" title="Page version">Ver 2.7</span>
+    <span class="ver" title="Page version">Ver 2.8</span>
   </header>
 
   <section class="card emptystate" id="emptyState" hidden></section>
@@ -874,7 +887,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
   <div class="main" id="mainView">
     <aside class="list" aria-label="Activities">
-      <div class="lh"><h3 id="listTitle">Activities</h3><span class="mono muted" id="listCount"></span></div>
+      <div class="lh"><h3 id="listTitle">Activities</h3><span class="mono muted" id="listCount"></span></div><div id="listMix"></div>
       <div class="items" id="items"></div>
     </aside>
 
@@ -960,6 +973,8 @@ function openGearModal(){
   document.addEventListener("keydown",gearEsc);
 }
 document.addEventListener("click",e=>{if(e.target.closest("#gearBtn"))openGearModal()});
+document.addEventListener("click",e=>{const p=document.getElementById("mixPop");if(p&&!p.hidden&&!e.target.closest("#mixPop")){p.hidden=true;document.getElementById("mixBtn").setAttribute("aria-expanded","false")}});
+document.addEventListener("keydown",e=>{const p=document.getElementById("mixPop");if(e.key==="Escape"&&p&&!p.hidden){p.hidden=true;document.getElementById("mixBtn").setAttribute("aria-expanded","false")}});
 function gearEsc(e){if(e.key==="Escape")closeGearModal()}
 function closeGearModal(){const m=document.getElementById("gearModal");if(m){m.remove();document.removeEventListener("keydown",gearEsc);const b=document.getElementById("gearBtn");if(b)b.focus()}}
 const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -1095,9 +1110,18 @@ function renderList(){
   const ms=dm.filter(m=>state.months.has(m));
   const ys=[...state.years].sort();
   document.getElementById("listTitle").textContent=!ys.length?"no year selected":`${(()=>{const all=[];for(let y=yMin;y<=yMax;y++)if(inYear(y).length)all.push(y);return ys.length>1&&all.every(y=>state.years.has(y))?"all years":ys.join(", ")})()} · ${ms.length===dm.length?"all months":ms.length?ms.map(m=>MONTHS[m]).join(", "):"no month"}`;
-  {const by={};list.forEach(a=>{const r=by[a.type]||(by[a.type]={n:0,km:0});r.n++;r.km+=a.dist/1000});   // one line per activity type
-   document.getElementById("listCount").innerHTML=Object.entries(by).sort((x,y)=>y[1].n-x[1].n)
-     .map(([t,r])=>`<div title="${(TYPES[t]||{name:"Activity"}).name}">${ICON(+t)} · ${r.n}${r.km>0?` · ${r.km.toFixed(1)} km`:""}</div>`).join("")||"0 · 0.0 km";}
+  {const by={};list.forEach(a=>{const r=by[a.type]||(by[a.type]={n:0,km:0});r.n++;r.km+=a.dist/1000});
+   const rows=Object.entries(by).map(([t,r])=>({t:+t,name:(TYPES[t]||{name:"Activity"}).name,...r})).sort((x,y)=>y.km-x.km||y.n-x.n);
+   const KM=rows.reduce((s,r)=>s+r.km,0), fk=v=>v>=100?v.toFixed(0):v.toFixed(1);
+   // total + ▾ toggle with the per-type breakdown (all types)
+   document.getElementById("listCount").innerHTML=`${list.length}${KM>0?` · ${KM.toFixed(1)} km`:""}${rows.length?`<button type="button" class="mixbtn" id="mixBtn" aria-expanded="false" title="Per activity type">▾</button>`:""}
+     <div class="mixpop" id="mixPop" hidden>${rows.map(r=>`${ICON(r.t)}<span class="nm">${r.name}</span><span>${r.n}</span><span>${r.km>0?`${r.km.toFixed(1)} km`:""}</span>`).join("")}</div>`;
+   // km share bar + icon/km row (types with distance only)
+   const kr=rows.filter(r=>r.km>0);
+   document.getElementById("listMix").innerHTML=kr.length>1?`<div class="bar">${kr.map((r,i)=>`<i style="flex:${r.km};opacity:${Math.max(.3,1-i*.17)}" title="${r.name} · ${r.km.toFixed(1)} km · ${Math.round(r.km/KM*100)}%"></i>`).join("")}</div>
+     <div class="ic">${kr.map(r=>`<span title="${r.name} · ${r.n} activities · ${r.km.toFixed(1)} km">${ICON(r.t)}${fk(r.km)}</span>`).join("")}</div>`:"";
+   const mb=document.getElementById("mixBtn"),mp=document.getElementById("mixPop");
+   if(mb)mb.onclick=e=>{e.stopPropagation();mp.hidden=!mp.hidden;mb.setAttribute("aria-expanded",!mp.hidden)};}
   const el=document.getElementById("items");el.innerHTML="";
   if(!list.length){state.id=null;el.innerHTML=`<div class="empty">${!ys.length?"Select at least one year.":ms.length?"No activities in the selected months.":"Select at least one month."}</div>`;return}
   if(state.id==null||!list.some(a=>a.id===state.id))state.id=list[0].id;
