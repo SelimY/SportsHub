@@ -154,6 +154,13 @@ button:focus-visible,.act:focus-visible{outline:2px solid var(--accent);outline-
 .dhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;padding-bottom:10px;border-bottom:2px solid var(--accent)}
 .dhead .sub{color:var(--muted);font-size:13px}
 .tiles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.tiles .w2{grid-column:span 2} .tiles .w4{grid-column:span 4}
+.tile.t3 h3{min-height:0;margin-bottom:6px}
+.tile.t3 .ln{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;border-top:1px dashed var(--line)}
+.tile.t3 .ln:first-of-type{border-top:0}
+.tile.t3 .ln span{font-size:12.5px;color:var(--muted)}
+.tile.t3 .ln b{font:500 17px var(--f-mono);font-variant-numeric:tabular-nums}
+.tile.t3 .ln b small{font-size:12px;color:var(--muted);margin-left:3px}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0;text-align:right}
 .tile .v{font:500 21px/1.15 var(--f-mono);font-variant-numeric:tabular-nums;margin-top:8px;white-space:nowrap}
 .tile .v small{font-size:13px;color:var(--muted);margin-left:3px}
@@ -201,7 +208,7 @@ table.splits .hrv{width:28px;text-align:right}
 @media (max-width:1380px){.tiles,.dnrow{grid-template-columns:repeat(4,minmax(0,1fr))}.dnrow > .dnote,.dnrow > .dnfill{grid-column:span 2}}
 @media (max-width:1000px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:820px){.main{grid-template-columns:1fr}.list .items{flex:none;max-height:320px}}
-@media (max-width:560px){.grid3{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.dnrow{grid-template-columns:1fr}.dnrow > *{grid-column:auto!important}.dnrow > .dnfill{display:none}.brow{grid-template-columns:96px 1fr 84px}.wrap{padding:16px}}
+@media (max-width:560px){.tiles .w4{grid-column:span 2}.grid3{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.dnrow{grid-template-columns:1fr}.dnrow > *{grid-column:auto!important}.dnrow > .dnfill{display:none}.brow{grid-template-columns:96px 1fr 84px}.wrap{padding:16px}}
 @media (prefers-reduced-motion:reduce){.tip{transition:none}}
 </style>
 <style>/* Leaflet 1.9.4 (BSD-2-Clause) */
@@ -876,7 +883,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <h1><span class="srcpick"><select id="src" aria-label="Data source"><option value="garmin">Garmin</option><option value="strava">Strava</option><option value="zepp">Zepp</option></select><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span> Activity Viewer</h1>
       <p id="summary">&nbsp;</p>
     </div>
-    <span class="ver" title="Page version">Ver 2.9</span>
+    <span class="ver" title="Page version">Ver 2.10</span>
   </header>
 
   <section class="card emptystate" id="emptyState" hidden></section>
@@ -992,7 +999,7 @@ function normalise(list){
       avgPace:r.ap*perOf(r.t), bestPace:r.fp>0? r.fp*perOf(r.t):null,    // s per km (s per 100 m for swims)
       pu:perOf(r.t)===100?"/100m":"/km", splitLen:perOf(r.t),
       hr:r.hr || [], hasGps:!!(r.trk&&r.trk.la&&r.trk.la.some(v=>v!=null)), span:r.d,                           // hr: [[sec, bpm]]
-      steps:r.st ?? null, title:String(r.name||"").trim(), notes:String(r.nt||"").trim(), gear:r.g||null, gps:null,   // name/nt optional: older data files work as before
+      steps:r.st ?? null, title:String(r.name||"").trim(), notes:String(r.nt||"").trim(), gear:r.g||null, tl:r.tl??null, vo2:r.vo2??null, te:r.te||null, tmp:r.tmp||null, pw:r.pw||null, rd:r.rd||null, gps:null,   // name/nt optional: older data files work as before
        alt:null, pace:null, dstream:null, map:r.map||null
     };
     if(r.trk) attachGpx(a,r.trk);
@@ -1299,13 +1306,30 @@ function renderDetail(){
       ${a.steps?tile("Avg stride",(a.dist/a.steps).toFixed(2),"m"):tile("Avg stride","—","",a.type===1||a.type===6?"no step data":"not tracked",true)}
       ${tile("Calories",a.cal,"kcal")}
     </div>
+    ${(()=>{ // Garmin-only metrics (optional fields): 3rd row = 4 tiles, 4th row = 2 tiles with 3 text lines
+      const any3=a.tl!=null||a.vo2!=null||a.te||a.tmp, any4=a.pw||a.rd;
+      if(!any3&&!any4)return "";
+      const w=(cls,h)=>h.replace('class="tile','class="tile '+cls);
+      const TEL={AEROBIC_BASE:"Aerobic base",RECOVERY:"Recovery",TEMPO:"Tempo",LACTATE_THRESHOLD:"Threshold",VO2MAX:"VO2 max",ANAEROBIC_CAPACITY:"Anaerobic",SPEED:"Speed",NO_BENEFIT:"No benefit"};
+      const lines=(lbl,rows)=>`<div class="tile w4 t3"><h3>${lbl}</h3>${rows.map(([k,v,u])=>`<div class="ln"><span>${k}</span><b>${v??"—"}${v!=null&&u?`<small>${u}</small>`:""}</b></div>`).join("")}</div>`;
+      const r3=any3?`<div class="tiles">
+        ${w("w2",a.tl!=null?tile("Training load",Math.round(a.tl),"","EPOC"):tile("Training load","—","","not recorded",true))}
+        ${w("w2",a.vo2!=null?tile("VO2 max",a.vo2,"","ml/kg/min"):tile("VO2 max","—","","not estimated",true))}
+        ${w("w2",a.te?tile("Training effect",a.te[0].toFixed(1),"aerobic",`${a.te[1].toFixed(1)} anaerobic${a.te[2]?" · "+(TEL[a.te[2]]||a.te[2]):""}`):tile("Training effect","—","","not recorded",true))}
+        ${w("w2",a.tmp?tile("Temperature",`${a.tmp[0]}–${a.tmp[1]}`,"°C","min – max (watch sensor)"):tile("Temperature","—","","not recorded",true))}
+      </div>`:"";
+      const r4=any4?`<div class="tiles">
+        ${lines("Power",a.pw?[["Avg",a.pw[0],"W"],["Max",a.pw[1],"W"],["Normalized",a.pw[2],"W"]]:[["Avg"],["Max"],["Normalized"]])}
+        ${lines("Running dynamics",a.rd?[["Stride length",a.rd[0]?.toFixed(1),"cm"],["Vertical oscillation",a.rd[1]?.toFixed(1),"cm"],["Ground contact",a.rd[2]!=null?a.rd[2].toFixed(1):null,"ms"]]:[["Stride length"],["Vertical oscillation"],["Ground contact"]])}
+      </div>`:"";
+      return r3+r4})()}
     <div class="grid3">
-      <div class="card"><div class="ch"><h3>Heart rate</h3><span class="meta">${hs?`avg ${hs.avg} · max ${hs.max}`:""}</span></div><div class="chart" id="cHr"></div><p class="note">${!hs?"":a.hrSrc==="gpx"?"From the activity track, one sample every 5 s.":"Zepp all-day HR, about one sample per minute."}</p></div>
-      <div class="card"><div class="ch"><h3>${t.pace?"Pace":"Speed"}</h3><span class="meta" id="paceMeta"></span></div><div class="chart" id="cPace"></div><p class="note" id="paceNote"></p></div>
-      <div class="card"><div class="ch"><h3>HR zones</h3><span class="meta">time in zone</span></div><div id="zones"></div></div>
-      <div class="card"><div class="ch"><h3>Splits per ${a.splitLen===100?"100 m":"km"}</h3><span class="meta">${a.splitLen===100?`${Math.ceil(a.dist/100-1e-6)} × 100 m`:`${Math.ceil(a.dist/1000-1e-6)} km`}</span></div><div class="splitwrap" id="splits"></div><p class="note" id="splitNote"></p></div>
       <div class="card"><div class="ch"><h3>Route</h3><span class="meta" id="gpsMeta"></span></div><div class="chart" id="cMap"></div><p class="note" id="mapNote"></p></div>
+      <div class="card"><div class="ch"><h3>${t.pace?"Pace":"Speed"}</h3><span class="meta" id="paceMeta"></span></div><div class="chart" id="cPace"></div><p class="note" id="paceNote"></p></div>
+      <div class="card"><div class="ch"><h3>Splits per ${a.splitLen===100?"100 m":"km"}</h3><span class="meta">${a.splitLen===100?`${Math.ceil(a.dist/100-1e-6)} × 100 m`:`${Math.ceil(a.dist/1000-1e-6)} km`}</span></div><div class="splitwrap" id="splits"></div><p class="note" id="splitNote"></p></div>
       <div class="card"><div class="ch"><h3>Altitude</h3><span class="meta" id="altMeta"></span></div><div class="chart" id="cAlt"></div></div>
+      <div class="card"><div class="ch"><h3>Heart rate</h3><span class="meta">${hs?`avg ${hs.avg} · max ${hs.max}`:""}</span></div><div class="chart" id="cHr"></div><p class="note">${!hs?"":a.hrSrc==="gpx"?"From the activity track, one sample every 5 s.":"Zepp all-day HR, about one sample per minute."}</p></div>
+      <div class="card"><div class="ch"><h3>HR zones</h3><span class="meta">time in zone</span></div><div id="zones"></div></div>
     </div>`;
 
   /* pace / speed */
