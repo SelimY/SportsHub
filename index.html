@@ -21,6 +21,7 @@
 }
 :root[data-theme="dark"],html.dark{--bg:#141211;--surface:#1E1B1A;--ink:#F1EDEB;--muted:#A49D99;--line:#34302E;--accent:#FF5F53;--accent-soft:#3A1F1C;--water:#16242D;--land:#26221F;color-scheme:dark}
 
+html{zoom:.9}   /* default zoom 90% */
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--f-body);-webkit-font-smoothing:antialiased}
@@ -155,6 +156,21 @@ button:focus-visible,.act:focus-visible{outline:2px solid var(--accent);outline-
 .dhead .sub{color:var(--muted);font-size:13px}
 .tiles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
 .tiles .w2{grid-column:span 2} .tiles .w4{grid-column:span 4}
+.tile{position:relative}
+.tile.hc .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.tile.hc .cols div{display:flex;flex-direction:column;align-items:flex-end;min-width:0}
+.tile.hc .cols span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tile.hc .cols b{font:500 21px/1.2 var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile.hc .cols b small{font-size:12px;color:var(--muted);margin-left:3px}
+.tdet{position:absolute;left:12px;top:10px;border:0;background:none;padding:0;font:500 11px var(--f-mono);color:var(--muted);cursor:pointer}
+.tdet:hover{color:var(--accent)}
+.tepill,.tep{display:inline-flex;align-items:center;color:#fff;border-radius:999px;font:600 10px/1 var(--f-mono);letter-spacing:.04em;vertical-align:middle}
+.tepill{padding:3px 7px;margin-left:6px;position:relative;top:-2px}
+.tep{padding:2px 5px;margin-right:4px}
+.mchart{height:210px;position:relative}
+.mcard{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px}
+.mcard .ch{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.vleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--muted);margin-top:6px}.vleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .tile.t3 h3{min-height:0;margin-bottom:6px}
 .tile.t3 .ln{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;border-top:1px dashed var(--line)}
 .tile.t3 .ln:first-of-type{border-top:0}
@@ -883,7 +899,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <h1><span class="srcpick"><select id="src" aria-label="Data source"><option value="garmin">Garmin</option><option value="strava">Strava</option><option value="zepp">Zepp</option></select><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span> Activity Viewer</h1>
       <p id="summary">&nbsp;</p>
     </div>
-    <span class="ver" title="Page version">Ver 2.10</span>
+    <span class="ver" title="Page version">Ver 2.11</span>
   </header>
 
   <section class="card emptystate" id="emptyState" hidden></section>
@@ -939,10 +955,15 @@ const ICONS={
   9:'<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16 9.5 9.5h5L18.5 16M9.5 9.5 12 16H5.5M8 7.5h3M14.5 9.5l1-2.5H17"/>'};
 const ICON=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]||'<circle cx="12" cy="12" r="8"/>'}</svg>`;
 const PIN='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>';
+const TE_CLS={RECOVERY:["Recovery","R","#8E99A4"],AEROBIC_BASE:["Base","B","#1E7FD6"],TEMPO:["Tempo","T","#F39A2E"],LACTATE_THRESHOLD:["Threshold","Th","#F26B2A"],
+  VO2MAX:["VO2 Max","V","#E5484D"],ANAEROBIC_CAPACITY:["Anaerobic","A","#7B4AE2"],SPEED:["Sprint","S","#D6336C"],NO_BENEFIT:["No benefit","N","#9AA3AD"]};
+const VO2_C=["#F2545B","#F6A23C","#44C15A","#1E7FD6","#7B4AE2"];   // Poor · Fair · Good · Excellent · Superior
+function vo2Cls(v){const c=METRICS&&METRICS.vo2cls;if(!c||v==null)return null;let i=0;c.th.forEach((t,k)=>{if(v>=t)i=k+1});return {i,n:c.names[i],c:VO2_C[i]}}
 const GEAR_ICON={shoe:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16.5V9.2c0-.6.5-1 1.1-.9l3 .6 1.7-2.4 2 1.2c1 .6 1.6 1.7 2.6 2.2l5.6 2.3c1.8.8 2 2.7 2 4.3H3z"/><path d="M3 19h18"/><path d="M10.2 9.3l1.3-1.1M11.9 10.4l1.3-1.1"/></svg>',
   bike:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16 9 9h6l3.5 7M9 9l3 7h-6.5M14 6h2.5"/></svg>'};
 /* gear: list from the data file (optional); km per item and running km at each activity are computed from the activities */
 let GEAR=[];
+let METRICS=null;   // Garmin daily metrics: acute load, VO2max, VO2max classes (optional)
 function buildGear(list){
   GEAR=(list||[]).map(g=>({...g,km:0,n_acts:0}));
   const by=Object.fromEntries(GEAR.map(g=>[g.id,g]));
@@ -981,7 +1002,35 @@ function openGearModal(){
   document.body.appendChild(d);d.querySelector(".x").focus();
   document.addEventListener("keydown",gearEsc);
 }
-document.addEventListener("click",e=>{if(e.target.closest("#gearBtn"))openGearModal()});
+document.addEventListener("click",e=>{if(e.target.closest("#gearBtn"))openGearModal();if(e.target.closest("[data-metrics]"))openMetricsModal()});
+function openMetricsModal(){
+  closeGearModal();if(!METRICS)return;
+  const a=acts.find(x=>x.id===state.id);
+  const day=d=>Date.parse(d+"T00:00:00Z")/864e5;
+  const ac=METRICS.acute||[],vo=METRICS.vo2||[];
+  const d0=Math.min(day(ac[0]?.[0]||"2100-01-01"),day(vo[0]?.[0]||"2100-01-01")),d1=Math.max(day(ac.at(-1)?.[0]||"1970-01-01"),day(vo.at(-1)?.[0]||"1970-01-01"));
+  const xMax=Math.max(1,d1-d0), MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const ticks=[];{const s=new Date((d0)*864e5);let y=s.getUTCFullYear(),mo=s.getUTCMonth()+1;for(;;mo+=3){if(mo>11){y+=Math.floor(mo/12);mo%=12}const x=Date.UTC(y,mo,1)/864e5-d0;if(x>xMax)break;ticks.push([x,`${MON[mo]} ${String(y).slice(2)}`])}}
+  const ad=a?Math.floor((a.start.getTime()-a.start.getTimezoneOffset()*6e4)/864e5)-d0:null;
+  const fmtD=x=>new Date((x+d0)*864e5).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+  const d=document.createElement("div");d.className="mback";d.id="gearModal";
+  const c=METRICS.vo2cls;
+  d.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mmTitle" style="width:min(820px,100%)">
+    <div class="mh"><h2 id="mmTitle">Training · ${SOURCES[state.src]}</h2><button type="button" class="x" aria-label="Close">✕</button></div>
+    <div class="msub">Daily values from Garmin${a?` · dashed line: this activity (${fmtD(ad)})`:""}</div>
+    <div class="mcard"><div class="ch"><h3>VO2 max</h3><span class="meta mono">${vo.length?`latest ${vo.at(-1)[1]} ml/kg/min`:""}</span></div><div class="chart mchart" id="mVo2"></div>
+      ${c?`<div class="vleg">${c.names.map((n,i)=>`<span><i style="background:${VO2_C[i]}"></i>${n} ${i===0?`&lt;${c.th[0]}`:i===4?`${c.th[3]}+`:`${c.th[i-1]}–${c.th[i]}`}</span>`).join("")}<span>· ${esc(c.note||"")}</span></div>`:""}</div>
+    <div class="mcard"><div class="ch"><h3>Acute training load</h3><span class="meta mono">${ac.length?`latest ${ac.at(-1)[1]}`:""}</span></div><div class="chart mchart" id="mAcute"></div></div>
+  </div>`;
+  d.addEventListener("click",e=>{if(e.target===d||e.target.closest(".x"))closeGearModal()});
+  document.body.appendChild(d);document.addEventListener("keydown",gearEsc);
+  if(vo.length){const P=vo.map(([dd,v])=>[day(dd)-d0,v]),ys=P.map(p=>p[1]);
+    const lo=Math.floor(Math.min(...ys,c?c.th[0]:99)-2),hi=Math.ceil(Math.max(...ys,c?c.th[3]:0)+2);
+    const B=c?[{lo:0,hi:c.th[0],c:VO2_C[0],n:c.names[0]},{lo:c.th[0],hi:c.th[1],c:VO2_C[1],n:c.names[1]},{lo:c.th[1],hi:c.th[2],c:VO2_C[2],n:c.names[2]},{lo:c.th[2],hi:c.th[3],c:VO2_C[3],n:c.names[3]},{lo:c.th[3],hi:99,c:VO2_C[4],n:c.names[4]}]:[];
+    lineChart(document.getElementById("mVo2"),{pts:P,xMax,yMin:lo,yMax:hi,color:"var(--ink)",fmtY:v=>v,bands:B,area:false,xTicks:ticks,mark:ad,markLabel:a&&a.vo2!=null?String(a.vo2):"",tipFmt:p=>`${fmtD(p[0])} · ${p[1]}`,label:"VO2 max"})}
+  if(ac.length){const P=ac.map(([dd,v])=>[day(dd)-d0,v]),hi=Math.ceil(Math.max(...P.map(p=>p[1]))*1.08/50)*50;
+    lineChart(document.getElementById("mAcute"),{pts:P,xMax,yMin:0,yMax:hi,color:"var(--z3)",fmtY:v=>Math.round(v),xTicks:ticks,mark:ad,tipFmt:p=>`${fmtD(p[0])} · ${p[1]}`,label:"Acute training load"})}
+}
 document.addEventListener("click",e=>{const p=document.getElementById("mixPop");if(p&&!p.hidden&&!e.target.closest("#mixPop")){p.hidden=true;document.getElementById("mixBtn").setAttribute("aria-expanded","false")}});
 document.addEventListener("keydown",e=>{const p=document.getElementById("mixPop");if(e.key==="Escape"&&p&&!p.hidden){p.hidden=true;document.getElementById("mixBtn").setAttribute("aria-expanded","false")}});
 function gearEsc(e){if(e.key==="Escape")closeGearModal()}
@@ -1021,6 +1070,7 @@ const state={src:null,years:new Set(),months:new Set(),id:null,types:new Set()};
 function useData(key,ds){
   acts = normalise((ds&&ds.activities)||[]);
   buildGear(ds&&ds.gear);
+  METRICS=(ds&&ds.metrics)||null;
   years=[...new Set(acts.map(a=>a.start.getFullYear()))];
   yMin=Math.min(...years); yMax=Math.max(...years);
   Object.assign(state,{years:new Set(),months:new Set(),id:null,types:new Set()});
@@ -1145,7 +1195,7 @@ function renderList(){
     const end=new Date(a.start.getTime()+a.dur*1000);
     b.innerHTML=`<div class="node" title="${t.name}"><span>${ICON(a.type)}</span></div>
       <div class="top" title="${fmtTime(a.start)}–${fmtTime(end)}">${WD[a.start.getDay()]} ${a.start.getDate()} · ${fmtTime(a.start)}</div>
-      <div class="g">${a.hasGps?`<span class="gps" title="GPS track available">${PIN}GPS</span>`:""}</div>
+      <div class="g">${a.te&&TE_CLS[a.te[2]]?`<span class="tep" style="background:${TE_CLS[a.te[2]][2]}" title="Training effect: ${TE_CLS[a.te[2]][0]}">${TE_CLS[a.te[2]][1]}</span>`:""}${a.hasGps?`<span class="gps" title="GPS track available">${PIN}GPS</span>`:""}</div>
       <div class="tt" title="${esc(a.title||t.name)}">${esc(a.title||t.name)}</div>
       <div class="bot"><span>${fmtDur(a.dur)}</span><b>${km(a.dist)} km</b></div>`;
     b.onclick=()=>{state.id=a.id;renderList();renderDetail()};
@@ -1203,8 +1253,10 @@ function lineChart(host,o){
     const y1=Y(hi),y2=Y(lo);s+=`<rect x="${m.l}" y="${Math.min(y1,y2)}" width="${iw}" height="${Math.abs(y2-y1)}" fill="${b.c}" opacity=".22"/>${b.n&&Math.abs(y2-y1)>=15?`<text class="ax" x="${W-m.r-4}" y="${Math.min(y1,y2)+11}" text-anchor="end" style="fill:${b.c};font-weight:500">${b.n}</text>`:""}`});
   const yt=niceTicks(o.yMin,o.yMax,4);
   yt.forEach(v=>{s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${m.l-6}" y="${Y(v)+3}" text-anchor="end">${o.fmtY(v)}</text>`});
-  const xt=niceTicks(0,o.xMax/60,5).filter(v=>v*60<=o.xMax);
-  xt.forEach(v=>{s+=`<text class="ax" x="${X(v*60)}" y="${H-6}" text-anchor="middle">${v}′</text>`});
+  if(o.xTicks)o.xTicks.forEach(([x,l])=>{s+=`<text class="ax" x="${X(x)}" y="${H-6}" text-anchor="middle">${l}</text>`});
+  else{const xt=niceTicks(0,o.xMax/60,5).filter(v=>v*60<=o.xMax);
+  xt.forEach(v=>{s+=`<text class="ax" x="${X(v*60)}" y="${H-6}" text-anchor="middle">${v}′</text>`});}
+  if(o.mark!=null)s+=`<line x1="${X(o.mark)}" x2="${X(o.mark)}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--accent)" stroke-dasharray="3 3"/><text class="ax" x="${X(o.mark)+4}" y="${m.t+10}" style="fill:var(--accent)">${o.markLabel||""}</text>`;
   const P=o.pts;
   if(P.length){
     const d=P.map((p,i)=>`${i?"L":"M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("");
@@ -1310,17 +1362,18 @@ function renderDetail(){
       const any3=a.tl!=null||a.vo2!=null||a.te||a.tmp, any4=a.pw||a.rd;
       if(!any3&&!any4)return "";
       const w=(cls,h)=>h.replace('class="tile','class="tile '+cls);
-      const TEL={AEROBIC_BASE:"Aerobic base",RECOVERY:"Recovery",TEMPO:"Tempo",LACTATE_THRESHOLD:"Threshold",VO2MAX:"VO2 max",ANAEROBIC_CAPACITY:"Anaerobic",SPEED:"Speed",NO_BENEFIT:"No benefit"};
-      const lines=(lbl,rows)=>`<div class="tile w4 t3"><h3>${lbl}</h3>${rows.map(([k,v,u])=>`<div class="ln"><span>${k}</span><b>${v??"—"}${v!=null&&u?`<small>${u}</small>`:""}</b></div>`).join("")}</div>`;
+      const cols=(lbl,cl,arr)=>`<div class="tile ${cl} hc"><h3>${lbl}</h3><div class="cols">${arr.map(([k,v,u])=>`<div><span>${k}</span><b>${v??"—"}${v!=null&&u?`<small>${u}</small>`:""}</b></div>`).join("")}</div></div>`;
+      const det='<button type="button" class="tdet" data-metrics title="Acute load and VO2 max over time">details ›</button>';
+      const vc=vo2Cls(a.vo2), tc=a.te&&TE_CLS[a.te[2]];
       const r3=any3?`<div class="tiles">
-        ${w("w2",a.tl!=null?tile("Training load",Math.round(a.tl),"","EPOC"):tile("Training load","—","","not recorded",true))}
-        ${w("w2",a.vo2!=null?tile("VO2 max",a.vo2,"","ml/kg/min"):tile("VO2 max","—","","not estimated",true))}
-        ${w("w2",a.te?tile("Training effect",a.te[0].toFixed(1),"aerobic",`${a.te[1].toFixed(1)} anaerobic${a.te[2]?" · "+(TEL[a.te[2]]||a.te[2]):""}`):tile("Training effect","—","","not recorded",true))}
-        ${w("w2",a.tmp?tile("Temperature",`${a.tmp[0]}–${a.tmp[1]}`,"°C","min – max (watch sensor)"):tile("Temperature","—","","not recorded",true))}
+        ${a.tl!=null?`<div class="tile w2">${det}<h3>Training load</h3><div class="v">${Math.round(a.tl)}</div><div class="s">EPOC</div></div>`:w("w2",tile("Training load","—","","not recorded",true))}
+        ${a.vo2!=null?`<div class="tile w2">${det}<h3>VO2 max</h3><div class="v" style="color:${vc?vc.c:"inherit"}">${a.vo2}<small>ml/kg/min</small></div><div class="s">${vc?vc.n:"&nbsp;"}</div></div>`:w("w2",tile("VO2 max","—","","not estimated",true))}
+        ${a.te?`<div class="tile w2"><h3>Training effect</h3><div class="v">${a.te[0].toFixed(1)}<span class="tepill" style="background:${tc?tc[2]:"var(--muted)"}">aerobic</span></div><div class="s">${a.te[1].toFixed(1)} anaerobic${tc?" · "+tc[0]:""}</div></div>`:w("w2",tile("Training effect","—","","not recorded",true))}
+        ${a.tmp?cols("Temperature","w2",[["Min",a.tmp[0],"°C"],["Avg",a.tmp.length>2?a.tmp[1]:null,"°C"],["Max",a.tmp[a.tmp.length-1],"°C"]]):w("w2",tile("Temperature","—","","not recorded",true))}
       </div>`:"";
       const r4=any4?`<div class="tiles">
-        ${lines("Power",a.pw?[["Avg",a.pw[0],"W"],["Max",a.pw[1],"W"],["Normalized",a.pw[2],"W"]]:[["Avg"],["Max"],["Normalized"]])}
-        ${lines("Running dynamics",a.rd?[["Stride length",a.rd[0]?.toFixed(1),"cm"],["Vertical oscillation",a.rd[1]?.toFixed(1),"cm"],["Ground contact",a.rd[2]!=null?a.rd[2].toFixed(1):null,"ms"]]:[["Stride length"],["Vertical oscillation"],["Ground contact"]])}
+        ${cols("Power","w4",a.pw?[["Avg",a.pw[0],"W"],["Max",a.pw[1],"W"],["Normalized",a.pw[2],"W"]]:[["Avg"],["Max"],["Normalized"]])}
+        ${cols("Running dynamics","w4",a.rd?[["Stride length",a.rd[0]?.toFixed(1),"cm"],["Vertical oscillation",a.rd[1]?.toFixed(1),"cm"],["Ground contact",a.rd[2]!=null?a.rd[2].toFixed(1):null,"ms"]]:[["Stride length"],["Vertical oscillation"],["Ground contact"]])}
       </div>`:"";
       return r3+r4})()}
     <div class="grid3">
