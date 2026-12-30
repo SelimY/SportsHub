@@ -162,12 +162,15 @@ button:focus-visible,.act:focus-visible{outline:2px solid var(--accent);outline-
 .tile.hc .cols span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tile.hc .cols b{font:500 21px/1.2 var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tile.hc .cols b small{font-size:12px;color:var(--muted);margin-left:3px}
-.tdet{position:absolute;left:12px;top:10px;border:0;background:none;padding:0;font:500 11px var(--f-mono);color:var(--muted);cursor:pointer}
+.tdet{margin-right:auto;align-self:flex-end;border:0;background:none;padding:0;font:500 11px var(--f-mono);letter-spacing:0;text-transform:none;color:var(--muted);cursor:pointer}
 .tdet:hover,.tile.clk:hover .tdet{color:var(--accent)}
 .tile.clk{cursor:pointer}
+.srcl{color:var(--muted);font-weight:400}
 .tile.clk:hover{border-color:var(--accent)}
 .tepill,.tep{display:inline-flex;align-items:center;color:#fff;border-radius:999px;font:600 10px/1 var(--f-mono);letter-spacing:.04em;vertical-align:middle}
-.tepill{padding:3px 7px;margin-left:6px;position:relative;top:-2px}
+.tepill{padding:3px 7px;margin:0 6px;position:relative;top:-2px}
+.tile .v .tepill{margin:0 8px 0 0}
+.tile.hc h3{min-height:0}
 .tep{border:1px solid;font-size:9.5px;padding:2px 5px;min-width:17px;justify-content:center}
 .mchart{height:210px;position:relative}
 .mcard{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px}
@@ -901,7 +904,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <h1><span class="srcpick"><select id="src" aria-label="Data source"><option value="garmin">Garmin</option><option value="strava">Strava</option><option value="zepp">Zepp</option></select><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span> Activity Viewer</h1>
       <p id="summary">&nbsp;</p>
     </div>
-    <span class="ver" title="Page version">Ver 2.12</span>
+    <span class="ver" title="Page version">Ver 2.13</span>
   </header>
 
   <section class="card emptystate" id="emptyState" hidden></section>
@@ -1050,7 +1053,7 @@ function normalise(list){
       avgPace:r.ap*perOf(r.t), bestPace:r.fp>0? r.fp*perOf(r.t):null,    // s per km (s per 100 m for swims)
       pu:perOf(r.t)===100?"/100m":"/km", splitLen:perOf(r.t),
       hr:r.hr || [], hasGps:!!(r.trk&&r.trk.la&&r.trk.la.some(v=>v!=null)), span:r.d,                           // hr: [[sec, bpm]]
-      steps:r.st ?? null, title:String(r.name||"").trim(), notes:String(r.nt||"").trim(), gear:r.g||null, tl:r.tl??null, vo2:r.vo2??null, te:r.te||null, tmp:r.tmp||null, pw:r.pw||null, rd:r.rd||null, gps:null,   // name/nt optional: older data files work as before
+      steps:r.st ?? null, title:String(r.name||"").trim(), notes:String(r.nt||"").trim(), gear:r.g||null, tl:r.tl??null, vo2:r.vo2??null, te:r.te||null, tmp:r.tmp||null, pw:r.pw||null, rd:r.rd||null, src:r.src||null, gps:null,   // name/nt optional: older data files work as before
        alt:null, pace:null, dstream:null, map:r.map||null
     };
     if(r.trk) attachGpx(a,r.trk);
@@ -1345,7 +1348,7 @@ function renderDetail(){
   const hs=hrStats(a);const speed=a.dist/a.dur*3.6;const noDist=!(a.dist>0);
   const tile=(lbl,v,u,sub,na)=>`<div class="tile${na?" na":""}"><h3>${lbl}</h3><div class="v">${v}${u?`<small>${u}</small>`:""}</div><div class="s">${sub||"&nbsp;"}</div></div>`;
   el.innerHTML=`
-    <div class="dhead"><h2>${t.name} · ${a.start.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}${a.te&&TE_CLS[a.te[2]]?`<span class="tepill" style="background:${TE_CLS[a.te[2]][2]}" title="Training effect ${a.te[0].toFixed(1)} aerobic">${TE_CLS[a.te[2]][0]}</span>`:""}</h2>
+    <div class="dhead"><h2>${t.name} · ${a.start.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}${a.src?`<span class="srcl" title="How this activity got into ${SOURCES[state.src]}"> · ${{R:"Recorded",I:"Imported",M:"Manual"}[a.src]||""}</span>`:""}${a.te&&TE_CLS[a.te[2]]?`<span class="tepill" style="background:${TE_CLS[a.te[2]][2]}" title="Training effect ${a.te[0].toFixed(1)} aerobic">${TE_CLS[a.te[2]][0]}</span>`:""}</h2>
       <span class="sub mono">${fmtTime(a.start)} – ${fmtTime(end)} (${fmtDur(a.dur)})</span></div>
     ${(()=>{const note=a.title||a.notes?`<div class="dnote">${a.title?`<h3>${esc(a.title)}</h3>`:""}${a.notes?`<p>${esc(a.notes)}</p>`:""}</div>`:"";
       const g=gearOf(a);
@@ -1368,9 +1371,9 @@ function renderDetail(){
       const det='<button type="button" class="tdet" data-metrics title="Acute load and VO2 max over time">details ›</button>';
       const vc=vo2Cls(a.vo2), tc=a.te&&TE_CLS[a.te[2]];
       const r3=any3?`<div class="tiles">
-        ${a.tl!=null?`<div class="tile w2 clk" data-metrics title="Acute load and VO2 max over time">${det}<h3>Training load</h3><div class="v">${Math.round(a.tl)}</div><div class="s">EPOC</div></div>`:w("w2",tile("Training load","—","","not recorded",true))}
-        ${a.vo2!=null?`<div class="tile w2 clk" data-metrics title="Acute load and VO2 max over time">${det}<h3>VO2 max</h3><div class="v" style="color:${vc?vc.c:"inherit"}">${a.vo2}<small>ml/kg/min</small></div><div class="s">${vc?vc.n:"&nbsp;"}</div></div>`:w("w2",tile("VO2 max","—","","not estimated",true))}
-        ${a.te?`<div class="tile w2"><h3>Training effect</h3><div class="v">${a.te[0].toFixed(1)}<span class="tepill" style="background:${tc?tc[2]:"var(--muted)"}">aerobic</span></div><div class="s">${a.te[1].toFixed(1)} anaerobic${tc?" · "+tc[0]:""}</div></div>`:w("w2",tile("Training effect","—","","not recorded",true))}
+        ${a.tl!=null?`<div class="tile w2 clk" data-metrics title="Acute load and VO2 max over time"><h3>${det}Training load</h3><div class="v">${Math.round(a.tl)}</div><div class="s">EPOC</div></div>`:w("w2",tile("Training load","—","","not recorded",true))}
+        ${a.vo2!=null?`<div class="tile w2 clk" data-metrics title="Acute load and VO2 max over time"><h3>${det}VO2 max</h3><div class="v" style="color:${vc?vc.c:"inherit"}">${a.vo2}<small>ml/kg/min</small></div><div class="s">${vc?vc.n:"&nbsp;"}</div></div>`:w("w2",tile("VO2 max","—","","not estimated",true))}
+        ${a.te?`<div class="tile w2"><h3>Training effect</h3><div class="v">${tc?`<span class="tepill" style="background:${tc[2]}">${tc[0]}</span>`:""}${a.te[0].toFixed(1)}<small>/</small>${a.te[1].toFixed(1)}</div><div class="s">aerobic · anaerobic</div></div>`:w("w2",tile("Training effect","—","","not recorded",true))}
         ${a.tmp?cols("Temperature","w2",[["Min",a.tmp[0],"°C"],["Avg",a.tmp.length>2?a.tmp[1]:null,"°C"],["Max",a.tmp[a.tmp.length-1],"°C"]]):w("w2",tile("Temperature","—","","not recorded",true))}
       </div>`:"";
       const r4=any4?`<div class="tiles">
